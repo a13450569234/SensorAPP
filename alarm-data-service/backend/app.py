@@ -10,30 +10,20 @@ from datetime import datetime
 import xlsxwriter
 import csv
 
-from flask import Flask
-from flask_restx import Api, Resource, fields
-from flask_cors import CORS
-
 # 初始化Flask应用
 app = Flask(__name__)
-# 关键：配置Swagger文档路径为 /api/docs/
-api = Api(
-    app,
-    version='1.0',          # 文档版本
-    title='报警与数据服务模块接口文档',  # 文档标题
-    description='基于Vue+Axios+Flask+SQL的接口实现（适配/api/docs/路径）',  # 文档描述
-    doc='/api/docs/',       # ✅ 核心：Swagger文档访问路径（匹配你能访问的地址）
-    prefix='/api',          # 接口前缀（保证/api/alarms等接口路径不变）
-    default='alarm',        # 默认标签
-    default_label='报警相关接口'
-)
-# 跨域配置（必须包含/api/docs/路径，否则前端访问文档会跨域）
-CORS(app, resources={
-    r"/api/*": {"origins": "*"},
-    r"/api/docs/*": {"origins": "*"}  # 单独放行文档路径的跨域
-})
+api = Api(app)
+# 跨域配置：允许前端所有请求
+CORS(app, resources=r"/api/*", origins="*")
 
-# 后续接口逻辑无需修改，只需按flask-restx规范装饰即可
+# 统一响应格式封装
+def response(code=200, msg="操作成功", data=None):
+    return jsonify({
+        "code": code,
+        "msg": msg,
+        "data": data
+    })
+
 # -------------------------- 报警相关接口 --------------------------
 class AlarmList(Resource):
     # 1. 新增报警（POST /api/alarms）
